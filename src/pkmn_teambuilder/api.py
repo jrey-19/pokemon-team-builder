@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, Query
 from pydantic import BaseModel
 from collections.abc import Iterator
 
@@ -21,3 +21,20 @@ class HealthResponse(BaseModel):
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return HealthResponse(status="ok")
+
+class PokemonResponse(BaseModel):
+    id: int
+    name: str
+    hp: int
+    attack: int
+    defense: int
+    special_attack: int
+    special_defense: int
+    speed: int
+
+
+class PokemonPage(BaseModel):
+    items: list[PokemonResponse]
+    total: int
+    limit: int
+    offset: int
