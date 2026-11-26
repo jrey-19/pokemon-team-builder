@@ -38,3 +38,38 @@ class PokemonPage(BaseModel):
     total: int
     limit: int
     offset: int
+
+@app.get("/pokemon", response_model=PokemonPage)
+def list_pokemon(
+    pokemon_type: str | None = Query(default=None, alias="type"),
+    name: str | None = None,
+    min_speed: int | None = Query(default=None, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    tb: TeamBuilder = Depends(get_team_builder),
+) -> PokemonPage:
+    filters = []
+
+    if pokemon_type is not None:
+        filters.append({
+            "field": "type", "op": "=", "value": pokemon_type
+        })
+
+    if name is not None:
+        filters.append({
+            "field": "name", "op": "=", "value": name
+        })
+
+    if min_speed is not None:
+        filters.append({
+            "field": "speed", "op": ">=", "value": min_speed
+        })
+
+    matches = tb.find_pokemon(filters, limit=limit, offset=offset)
+
+    return PokemonPage(
+        items=[PokemonResponse(**pokemon) for pokemon in matches],
+        total=tb.count_pokemon(filters),
+        limit=limit,
+        offset=offset,
+    )
