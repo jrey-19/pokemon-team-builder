@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, Query
+from fastapi import FastAPI, Depends, Query, HTTPException
 from pydantic import BaseModel
 from collections.abc import Iterator
 
@@ -17,11 +17,6 @@ def get_team_builder() -> Iterator[TeamBuilder]:
 class HealthResponse(BaseModel):
     status: str
 
-
-@app.get("/health", response_model=HealthResponse)
-def health() -> HealthResponse:
-    return HealthResponse(status="ok")
-
 class PokemonResponse(BaseModel):
     id: int
     name: str
@@ -32,12 +27,24 @@ class PokemonResponse(BaseModel):
     special_defense: int
     speed: int
 
-
 class PokemonPage(BaseModel):
     items: list[PokemonResponse]
     total: int
     limit: int
     offset: int
+    
+class MoveResponse(BaseModel):
+    name: str
+    power: int | None
+    accuracy: int | None
+    pp: int | None
+    type: str | None
+    damage_class: str | None
+    effect: str | None
+
+@app.get("/health", response_model=HealthResponse)
+def health() -> HealthResponse:
+    return HealthResponse(status="ok")
 
 @app.get("/pokemon", response_model=PokemonPage)
 def list_pokemon(
@@ -73,3 +80,14 @@ def list_pokemon(
         limit=limit,
         offset=offset,
     )
+@app.get("/pokemon/{pokemon_id}/moves", response_model=list[MoveResponse])
+def list_pokemon_moves(pokemon_id: int,tb: TeamBuilder = Depends(get_team_builder)) -> list[MoveResponse]:
+    try:
+        moves = tb.get_pokemon_moves(pokemon_id)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        ) from exc
+
+    return [MoveResponse(**move) for move in moves]
