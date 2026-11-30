@@ -245,9 +245,22 @@ class TeamBuilder:
         rows = self._query("SELECT name, effect FROM abilities WHERE name = ?", (name,))
         if not rows:
             raise ValueError(f"No such ability: {name}")
+        return rows[0]
+    def get_move(self, name: str) -> dict:
+        rows = self._query(
+            """
+            SELECT m.name, m.power, m.accuracy, m.pp,
+                t.name AS type, m.damage_class, m.effect
+            FROM moves m
+            LEFT JOIN types t ON m.type_id = t.id
+            WHERE m.name = ?
+            """,
+            (name,),
+        )
+        if not rows:
+            raise ValueError(f"No such move: {name}")
 
         return rows[0]
-    
 if __name__ == "__main__":
     tb = TeamBuilder(get_connection())
     print([p["name"] for p in tb.find_pokemon([{"field": "type", "op": "=", "value": "fire"}, {"field": "type", "op": "=", "value": "flying"}])])

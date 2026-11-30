@@ -200,3 +200,24 @@ def test_get_ability(tb):
 def test_get_ability_rejects_unknown_name(tb):
     with pytest.raises(ValueError, match="No such ability"):
         tb.get_ability("not-an-ability")
+
+def test_get_move(tb):
+    move = tb.get_move("flamethrower")
+
+    assert move["name"] == "flamethrower"
+    assert move["type"] == "fire"
+    assert move["damage_class"] == "special"
+    assert move["power"] is not None
+    assert move["effect"]
+
+
+def test_get_move_preserves_null_power(tb):
+    move = tb.get_move("swords-dance")
+
+    assert move["damage_class"] == "status"
+    assert move["power"] is None
+
+
+def test_get_move_rejects_unknown_name(tb):
+    with pytest.raises(ValueError, match="No such move"):
+        tb.get_move("not-a-move")
