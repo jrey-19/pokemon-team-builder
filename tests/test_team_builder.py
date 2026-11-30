@@ -188,3 +188,15 @@ def test_get_pokemon_moves(tb, pid):
 def test_get_pokemon_moves_rejects_unknown_id(tb):
     with pytest.raises(ValueError, match="No such pokemon id"):
         tb.get_pokemon_moves(999999)
+
+def test_get_ability(tb):
+    ability = tb.get_ability("levitate")
+
+    assert ability["name"] == "levitate"
+    assert ability["effect"]
+    assert "ground" in ability["effect"].lower()
+
+
+def test_get_ability_rejects_unknown_name(tb):
+    with pytest.raises(ValueError, match="No such ability"):
+        tb.get_ability("not-an-ability")

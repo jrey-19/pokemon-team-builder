@@ -240,6 +240,13 @@ class TeamBuilder:
         report = self.team_type_coverage(team, moves)
         all_type_names = {row["name"] for row in self._query("SELECT name FROM types")}
         return sorted(all_type_names - set(report["offense"]))
+
+    def get_ability(self, name: str) -> dict:
+        rows = self._query("SELECT name, effect FROM abilities WHERE name = ?", (name,))
+        if not rows:
+            raise ValueError(f"No such ability: {name}")
+
+        return rows[0]
     
 if __name__ == "__main__":
     tb = TeamBuilder(get_connection())
