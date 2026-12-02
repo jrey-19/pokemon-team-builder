@@ -6,6 +6,7 @@ data/raw/
 *.db
 *.egg-info
 .pytest_cache
+.env
 
 # Mac
 .DS_Store
